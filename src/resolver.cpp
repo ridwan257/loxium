@@ -1,0 +1,260 @@
+#include "resolver.hpp"
+#include "stmt.hpp"
+#include "token.hpp"
+
+Resolver::Resolver(Interpreter &interpreter) 
+    : interpreter(interpreter)
+{
+    ftype = FunctionType::NONE;
+}
+
+void Resolver::beginScope()
+{
+    scopes.emplace_back();
+}
+
+void Resolver::endScope()
+{
+    scopes.pop_back();
+}
+
+void Resolver::declare(Token name)
+{
+    if (scopes.empty()) return;
+
+    auto it = scopes.back().find(name.lexeme);
+    if(it != scopes.back().end())
+    {
+        printError(
+            ErrorType::RESOLVER,
+            "Already a variable with this name in this scope.",
+            name.line
+        );
+    }
+     
+    scopes.back().insert({name.lexeme, false});
+}
+
+void Resolver::define(Token name)
+{
+    if (scopes.empty()) return;
+
+    scopes.back()[name.lexeme] = true;
+}
+
+void Resolver::resolve(const std::vector<Stmt *>& statements)
+{
+    for (Stmt* stmt : statements)
+    {
+        stmt->accept(*this);
+    }
+    
+}
+
+void Resolver::resolveStatement(Stmt* stmt) 
+{
+    stmt->accept(*this);
+}
+
+void Resolver::resolveExpression(Expr* expr) 
+{
+    expr->accept(*this);
+}
+
+void Resolver::resolveLocal(Expr *expr, Token name)
+{
+    for(int i = scopes.size() - 1; i >= 0; i--)
+    {
+        if(scopes[i].find(name.lexeme) != scopes[i].end())
+        {
+            interpreter.resolve(expr, scopes.size() - 1 - i);
+            return;
+        }
+    }
+}
+
+void Resolver::resolveFunction(FunctionStmt& stmt)
+{
+    FunctionType previous = ftype;
+    ftype = FunctionType::FUNCTION;
+
+    beginScope();
+    for(Token tk : stmt.parameters)
+    {
+        declare(tk);
+        define(tk);
+    }
+
+    resolve(stmt.body);
+    endScope();
+
+    ftype = previous;
+}
+
+// Expression
+void Resolver::visitLiteral(Literal& expr) 
+{
+    return;
+}
+
+void Resolver::visitVariable(Variable& expr) 
+{
+
+    if (!scopes.empty())
+    {
+        ScopeMap::iterator it = scopes.back().find(expr.name.lexeme);
+        if (it != scopes.back().end() && it->second == false)
+        {
+            printError(
+                ErrorType::RESOLVER,
+                "Cannot read local variable " + expr.name.lexeme + " in its own initializer.",
+                expr.name.line
+            );
+        }
+    }
+
+    resolveLocal(&expr, expr.name);
+}
+
+void Resolver::visitUnary(Unary& expr) 
+{
+    resolveExpression(expr.right);
+}
+
+void Resolver::visitBinary(Binary& expr) 
+{
+    resolveExpression(expr.left);
+    resolveExpression(expr.right);
+}
+
+void Resolver::visitGrouping(Grouping& expr) 
+{
+    resolveExpression(expr.expression);
+}
+
+void Resolver::visitAssign(Assign& expr) 
+{
+    resolveExpression(expr.right);
+    resolveLocal(&expr, expr.name);
+}
+
+void Resolver::visitAND(AND& expr) 
+{
+    resolveExpression(expr.left);
+    resolveExpression(expr.right);
+}
+
+void Resolver::visitOR(OR& expr) 
+{
+    resolveExpression(expr.left);
+    resolveExpression(expr.right);
+}
+
+void Resolver::visitCall(Call& expr) 
+{
+    resolveExpression(expr.callee);
+
+    for(Expr* ep : expr.arguments)
+    {
+        resolveExpression(ep);
+    }
+}
+
+void Resolver::visitGet(Get& expr)
+{
+    resolveExpression(expr.object); 
+}
+
+void Resolver::visitSet(Set& expr)
+{
+    resolveExpression(expr.object);
+    resolveExpression(expr.value);
+}
+
+void Resolver::visitThis(This &expr)
+{
+    resolveLocal(&expr, expr.keyword);
+}
+
+// Statement
+void Resolver::visitExpressionStmt(ExpressionStmt& stmt) 
+{
+    resolveExpression(stmt.expr);
+}
+
+void Resolver::visitPrintStmt(PrintStmt& stmt) 
+{
+    resolveExpression(stmt.expr);
+}
+
+void Resolver::visitVarStmt(VarStmt& stmt) 
+{
+    declare(stmt.name);
+    if(stmt.expr != nullptr)
+    {
+        resolveExpression(stmt.expr);
+    }
+    define(stmt.name);
+}
+
+void Resolver::visitBlockStmt(BlockStmt& stmt) 
+{
+    beginScope();
+    resolve(stmt.statements);
+    endScope();
+}
+
+void Resolver::visitIfStmt(IfStmt& stmt) 
+{
+    resolveExpression(stmt.condition);
+    resolveStatement(stmt.thenBranch);
+    if(stmt.elseBranch != nullptr) resolveStatement(stmt.elseBranch);
+}
+
+void Resolver::visitWhileStmt(WhileStmt& stmt) 
+{
+    resolveExpression(stmt.condition);
+    resolveStatement(stmt.body);
+}
+
+void Resolver::visitFunctionStmt(FunctionStmt& stmt) 
+{
+    declare(stmt.name);
+    define(stmt.name);
+
+    resolveFunction(stmt);
+}
+
+void Resolver::visitReturnStmt(ReturnStmt& stmt) 
+{
+
+    if(ftype == FunctionType::NONE)
+    {
+        printError(
+            ErrorType::RESOLVER,
+            "Outsidr Function scope.",
+            stmt.keyword.line
+        );
+    }
+
+    if(stmt.value != nullptr) resolveExpression(stmt.value);
+}
+
+
+
+void Resolver::visitClassStmt(ClassStmt& stmt)
+{
+    declare(stmt.name);
+    define(stmt.name);
+
+    beginScope();
+    scopes.back()["this"] = true;
+
+    for (FunctionStmt* method : stmt.methods)
+    {
+        resolveFunction(*method);
+    }
+
+    endScope();
+}
+
