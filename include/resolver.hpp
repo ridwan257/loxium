@@ -29,7 +29,7 @@ public:
     void resolveStatement(Stmt* stmt);
     void resolveExpression(Expr* expr);
     void resolveLocal(Expr* expr, Token name);
-    void resolveFunction(FunctionStmt& stmt);
+    void resolveFunction(FunctionStmt& stmt, FunctionType type);
 
 
     // Expression

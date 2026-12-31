@@ -19,6 +19,15 @@ LoxObject LoxInstance::get(Token name)
 		return m_fields.get(name.lexeme);
 	}
 	
+	if(name.lexeme == "init")
+	{
+		printError(
+			ErrorType::RUNTIME,
+			"'init' method can not be called.",
+			name.line
+		);
+	}
+
 	LoxFunction* method = m_klass->findMethod(name.lexeme);
 
     if(method != nullptr)

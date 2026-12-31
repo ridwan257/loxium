@@ -1,13 +1,7 @@
-class Person {
-  init(name)
-  {
-    this.name = name;
-  }
-
-  greet() {
-      print this.name;
+class Math {
+  class square(n) {
+    return n * n;
   }
 }
 
-var p = Person("arifa");
-p.greet();
+print Math.square(3);

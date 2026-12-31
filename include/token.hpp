@@ -56,6 +56,7 @@ enum class TokenType {
 enum class FunctionType {
     NONE,
     FUNCTION,
+    METHOD,
     INITIALIZER
 };
 

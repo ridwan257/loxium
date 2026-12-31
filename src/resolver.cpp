@@ -74,10 +74,11 @@ void Resolver::resolveLocal(Expr *expr, Token name)
     }
 }
 
-void Resolver::resolveFunction(FunctionStmt& stmt)
+void Resolver::resolveFunction(FunctionStmt& stmt, FunctionType type)
 {
     FunctionType previous = ftype;
-    ftype = FunctionType::FUNCTION;
+
+    ftype = type;
 
     beginScope();
     for(Token tk : stmt.parameters)
@@ -233,7 +234,7 @@ void Resolver::visitFunctionStmt(FunctionStmt& stmt)
     declare(stmt.name);
     define(stmt.name);
 
-    resolveFunction(stmt);
+    resolveFunction(stmt, FunctionType::FUNCTION);
 }
 
 void Resolver::visitReturnStmt(ReturnStmt& stmt) 
@@ -243,7 +244,16 @@ void Resolver::visitReturnStmt(ReturnStmt& stmt)
     {
         printError(
             ErrorType::RESOLVER,
-            "Outsidr Function scope.",
+            "Outside Function scope.",
+            stmt.keyword.line
+        );
+    }
+
+    if(ftype == FunctionType::INITIALIZER && stmt.value != nullptr)
+    {
+        printError(
+            ErrorType::RESOLVER,
+            "'init' method cannot return any value.",
             stmt.keyword.line
         );
     }
@@ -266,11 +276,27 @@ void Resolver::visitClassStmt(ClassStmt& stmt)
 
     for (FunctionStmt* method : stmt.methods)
     {
-        resolveFunction(*method);
+        FunctionType type = FunctionType::METHOD;
+        if(method->name.lexeme == "init")
+            type = FunctionType::INITIALIZER;
+
+        resolveFunction(*method, type);
     }
 
     endScope();
 
     m_ctype = prevoius;
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
