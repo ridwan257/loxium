@@ -151,6 +151,11 @@ void ASTPrinter::visitSet(Set &expr)
     printExpression(expr.value, true);
 }
 
+void ASTPrinter::visitThis(This &expr)
+{
+    cout << EXPR << "This" << RESET;
+}
+
 // ================================================
 // ----------------- Expressoin 
 // ================================================

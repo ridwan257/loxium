@@ -1,7 +1,13 @@
-class Bacon {
-  eat() {
-    print "Crunch crunch crunch!";
+class Person {
+  init(name)
+  {
+    this.name = name;
+  }
+
+  greet() {
+      print this.name;
   }
 }
 
-Bacon().eat();
+var p = Person("arifa");
+p.greet();

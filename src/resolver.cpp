@@ -6,6 +6,7 @@ Resolver::Resolver(Interpreter &interpreter)
     : interpreter(interpreter)
 {
     ftype = FunctionType::NONE;
+    m_ctype = ClassType::NONE;
 }
 
 void Resolver::beginScope()
@@ -162,7 +163,7 @@ void Resolver::visitCall(Call& expr)
 
 void Resolver::visitGet(Get& expr)
 {
-    resolveExpression(expr.object); 
+    resolveExpression(expr.object);
 }
 
 void Resolver::visitSet(Set& expr)
@@ -173,6 +174,16 @@ void Resolver::visitSet(Set& expr)
 
 void Resolver::visitThis(This &expr)
 {
+
+    if(m_ctype == ClassType::NONE)
+    {
+        printError(
+            ErrorType::RESOLVER,
+            "Outsidr Class scope.",
+            expr.keyword.line
+        );
+    }
+
     resolveLocal(&expr, expr.keyword);
 }
 
@@ -244,9 +255,12 @@ void Resolver::visitReturnStmt(ReturnStmt& stmt)
 
 void Resolver::visitClassStmt(ClassStmt& stmt)
 {
+    ClassType prevoius = m_ctype;
+    m_ctype = ClassType::CLASS;
+
     declare(stmt.name);
     define(stmt.name);
-
+ 
     beginScope();
     scopes.back()["this"] = true;
 
@@ -256,5 +270,7 @@ void Resolver::visitClassStmt(ClassStmt& stmt)
     }
 
     endScope();
+
+    m_ctype = prevoius;
 }
 

@@ -29,6 +29,7 @@ public:
     void visitCall(Call& expr) override;
     void visitGet(Get& expr) override;
     void visitSet(Set& expr) override;
+    void visitThis(This& expr) override;
     
     
     // Statement

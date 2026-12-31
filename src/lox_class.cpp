@@ -34,7 +34,11 @@ String LoxClass::toString()
 
 int LoxClass::arity()
 {
-	return 0;
+	LoxFunction* initializer = findMethod("init");
+	
+	if(initializer == nullptr) return 0;
+
+	return initializer->arity();
 }
 
 LoxObject LoxClass::call(
@@ -42,6 +46,17 @@ LoxObject LoxClass::call(
 )
 {
 	LoxInstance* instance = new LoxInstance(this);
-    return instance;
+
+	LoxFunction* initializer = findMethod("init");
+
+	if(initializer != nullptr)
+	{
+		initializer->bind(instance)->call(interpreter, arguments);
+	}
+
+
+	return instance;
 }
+
+
 

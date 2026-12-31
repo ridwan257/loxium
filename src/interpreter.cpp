@@ -307,6 +307,10 @@ void Interpreter::visitSet(Set& expr)
 
 }
 
+void Interpreter::visitThis(This& expr)
+{
+	result = lookUpVariable(expr.keyword, &expr);
+}
 
 // --------------- statement Evaluation
 void Interpreter::interpret(const std::vector<Stmt*>& statements)

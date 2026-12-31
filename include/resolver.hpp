@@ -14,7 +14,7 @@ private:
     Interpreter& interpreter;
     std::vector<ScopeMap> scopes;
     FunctionType ftype;
-
+    ClassType m_ctype;
 
 public:
     Resolver(Interpreter& interpreter);

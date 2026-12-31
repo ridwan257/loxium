@@ -54,7 +54,14 @@ enum class TokenType {
 };
 
 enum class FunctionType {
-    NONE, FUNCTION
+    NONE,
+    FUNCTION,
+    INITIALIZER
+};
+
+enum class ClassType {
+    NONE,
+    CLASS
 };
 
 using KeywordMap = std::unordered_map<std::string, TokenType>;
