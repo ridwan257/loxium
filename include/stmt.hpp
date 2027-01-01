@@ -196,11 +196,13 @@ class ClassStmt : public Stmt
 {
 public:
     Token name;
+    Variable* superclass;
     std::vector<FunctionStmt*> methods;
 
-    ClassStmt(Token name, std::vector<FunctionStmt*> methods)
+    ClassStmt(Token name, Variable* superclass, std::vector<FunctionStmt*> methods)
     {
         this->name = name;
+        this->superclass = superclass;
         this->methods = methods;
     }
 

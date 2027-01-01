@@ -281,7 +281,14 @@ void ASTPrinter::visitReturnStmt(ReturnStmt &stmt)
 void ASTPrinter::visitClassStmt(ClassStmt& stmt)
 {
     cout << STMT_FLOW << "ClassStmt: " 
-        << VALUE << stmt.name.lexeme << RESET;
+        << VALUE << stmt.name.lexeme;
+    
+    if(stmt.superclass != nullptr)
+    {
+        cout << " < " << stmt.superclass->name.lexeme;
+    }
+
+    cout << RESET;
 
     for(int i = 0; i < stmt.methods.size(); i++)
     {

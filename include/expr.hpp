@@ -13,6 +13,7 @@ class Call;     // Expr* callee; Token paren; std::vector<Expr*> arguments;
 class Get;      // Expr* object, Token name
 class Set;      // Expr object, Token name, Expr value
 class This;     // Token keyword
+class Super;    // Token keyword, Token method
 
 class ExprVisitor
 {
@@ -29,6 +30,7 @@ public:
     virtual void visitGet(Get& expr) = 0;
     virtual void visitSet(Set& expr) = 0;
     virtual void visitThis(This& expr) = 0;
+    virtual void visitSuper(Super& expr) = 0;
 
     virtual ~ExprVisitor() = default;
 };
@@ -266,7 +268,23 @@ public:
     }
 };
 
+class Super : public Expr
+{
+public:
+    Token keyword;
+    Token method;
 
+    Super(Token keyword, Token method)
+    {
+        this->keyword = keyword;
+        this->method = method;
+    }
+
+    void accept(ExprVisitor& visitor)
+    {
+        visitor.visitSuper(*this);
+    }
+};
 
 
 

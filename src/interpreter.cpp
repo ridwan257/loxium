@@ -408,6 +408,26 @@ void Interpreter::visitReturnStmt(ReturnStmt& stmt)
 
 void Interpreter::visitClassStmt(ClassStmt& stmt)
 {
+
+	LoxClass* superclass = nullptr;
+
+	if(stmt.superclass != nullptr)
+	{
+		superclass = LoxClass::asLoxClass(
+			evaluate(stmt.superclass)
+		);
+
+		if(superclass == nullptr)
+		{
+			printError(
+				ErrorType::RUNTIME,
+				"Superclass must be a class.",
+				stmt.name.line
+			);
+		}
+	}
+
+
 	environment->define(stmt.name.lexeme, Nil{});
 
 	HashMap<String, LoxFunction*> methods;
@@ -417,7 +437,7 @@ void Interpreter::visitClassStmt(ClassStmt& stmt)
 		methods.put(fs->name.lexeme, new LoxFunction(fs, environment));
 	}
 
-	LoxClass* klass = new LoxClass(stmt.name.lexeme, methods);
+	LoxClass* klass = new LoxClass(stmt.name.lexeme, superclass, methods);
 	environment->assign(stmt.name, klass);
 }
 

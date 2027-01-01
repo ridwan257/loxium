@@ -270,7 +270,20 @@ void Resolver::visitClassStmt(ClassStmt& stmt)
 
     declare(stmt.name);
     define(stmt.name);
- 
+    
+    if(stmt.superclass != nullptr)
+    {
+        if(stmt.superclass->name.lexeme == stmt.name.lexeme)
+        {
+            printError(
+                ErrorType::RESOLVER,
+                "A class can not inherit from itself.",
+                stmt.name.line
+            );
+        }
+        resolveExpression(stmt.superclass);
+    }
+
     beginScope();
     scopes.back()["this"] = true;
 

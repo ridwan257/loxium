@@ -323,10 +323,19 @@ Expr* Parser::primary()
 		return new This(previous());
 	}
 
+	if(match({TokenType::SUPER}))
+	{
+		Token keyword = previous();
+		consume(TokenType::DOT, "Expect '.' after 'super'.");
+		Token method = consume(TokenType::IDENTIFIER, "Expect superclass method name.");
+		
+		return new Super(keyword, method);
+	}
+
 	if(match({TokenType::IDENTIFIER}))
 	{
 		return new Variable(previous());
-	}
+	} 
 
 	std::cerr << "[Line " << peek().line << "] "
           << "Expect expression. Found: " << peek().lexeme
@@ -374,8 +383,16 @@ Stmt* Parser::declaration()
 Stmt* Parser::classDeclaration()
 {
 	Token name = consume(TokenType::IDENTIFIER, "Must be Class name");
-	consume(TokenType::LEFT_BRACE, "Expect '{' after class name");
+	
+	Variable* superclass = nullptr;
+	if(match({TokenType::LESS}))
+	{
+		Token var = consume(TokenType::IDENTIFIER, "Expect Superclass name.");
+		superclass = new Variable(var);
+	}
 
+	consume(TokenType::LEFT_BRACE, "Expect '{' after class name");
+	
 	std::vector<FunctionStmt*> methods;
 	while(!check(TokenType::RIGHT_BRACE) && !isAtEnd())
 	{
@@ -384,7 +401,7 @@ Stmt* Parser::classDeclaration()
 
 	consume(TokenType::RIGHT_BRACE, "Expect '}' after class body.");
 
-	return  new ClassStmt(name, methods);
+	return  new ClassStmt(name, superclass, methods);
 }
 
 
