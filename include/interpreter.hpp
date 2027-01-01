@@ -29,6 +29,7 @@ public:
   void executeBlock(const std::vector<Stmt*>& statements, Environment* env);
   Environment* createEnvironment(Environment* enclosing);
   Environment* getGlobals();
+  std::vector<Environment*> getEnvs();
 
   void resolve(Expr* expr, int i);
   LoxObject lookUpVariable(Token name, Expr* expr);

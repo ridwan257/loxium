@@ -109,3 +109,8 @@ print tree.search(100);
 
 print "Tree height:";
 print tree.height(tree.root);
+
+print "";
+print heapSize();
+
+dumpAllEnv();

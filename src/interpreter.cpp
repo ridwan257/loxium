@@ -26,6 +26,7 @@ Interpreter::Interpreter()
 {
 	globals.define("clock", new NativeClock());
 	globals.define("heapSize", new HeapSize());
+	globals.define("dumpAllEnv", new DumpAllEnv());
 
 }
 
@@ -47,6 +48,11 @@ Environment* Interpreter::createEnvironment(Environment* enclosing)
 }
 
 Environment* Interpreter::getGlobals() { return &globals; }
+
+std::vector<Environment *> Interpreter::getEnvs()
+{
+    return environments;
+}
 
 void Interpreter::resolve(Expr *expr, int i)
 {
@@ -276,7 +282,7 @@ void Interpreter::visitGet(Get &expr)
 	if(std::holds_alternative<LoxInstance*>(obj))
 	{
 		LoxInstance* ins = std::get<LoxInstance*>(obj);
-		result = ins->get(expr.name);
+		result = ins->get(*this, expr.name);
 		return;
 	}
 
@@ -334,7 +340,7 @@ void Interpreter::visitSuper(Super &expr)
         );
 	}
 
-	result = method->bind(instance);
+	result = method->bind(*this, instance);
 }
 
 // --------------- statement Evaluation
@@ -458,7 +464,7 @@ void Interpreter::visitClassStmt(ClassStmt& stmt)
 
 	if(superclass != nullptr)
 	{
-		environment = new Environment(environment);
+		environment = createEnvironment(environment);
 		environment->define("super", superclass);
 	}
 

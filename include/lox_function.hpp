@@ -2,6 +2,8 @@
 #include "lox_callable.hpp"
 #include "token.hpp"
 
+class Interpreter;
+
 
 class FunctionStmt;
 
@@ -13,7 +15,7 @@ private:
 
 public:
     LoxFunction(FunctionStmt* declaration, Environment* closure);
-    LoxFunction* bind(LoxInstance* instance);
+    LoxFunction* bind(Interpreter& interpreter, LoxInstance* instance);
 
     int arity() override;
 

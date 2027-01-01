@@ -32,3 +32,12 @@ public:
 	LoxObject call(Interpreter& interpreter, const std::vector<LoxObject>& arguments) override;
 };
 
+
+class DumpAllEnv : public LoxCallable
+{
+public:
+	inline String toString() override { return "<nfun dumpAllEnv>"; };
+
+	int arity() override;
+	LoxObject call(Interpreter& interpreter, const std::vector<LoxObject>& arguments) override;
+};

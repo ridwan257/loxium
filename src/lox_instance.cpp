@@ -12,7 +12,7 @@ String LoxInstance::toString()
 	return "<instance " + m_klass->getName() + ">";
 }
 
-LoxObject LoxInstance::get(Token name)
+LoxObject LoxInstance::get(Interpreter& interpreter, Token name)
 {
 	if(m_fields.containsKey(name.lexeme))
 	{
@@ -32,7 +32,7 @@ LoxObject LoxInstance::get(Token name)
 
     if(method != nullptr)
     {
-        return method->bind(this); 
+        return method->bind(interpreter, this); 
     }
 
 	printError(

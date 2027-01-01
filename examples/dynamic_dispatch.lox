@@ -32,3 +32,5 @@ class C < B {
 }
 
 C().greet();
+
+dumpAllEnv();

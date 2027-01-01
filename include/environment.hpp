@@ -13,6 +13,21 @@ public:
     Environment() { enclosing = nullptr; }
     Environment(Environment* outer) { enclosing = outer; }
 
+    VarMap getValues() { return values; }
+
+    void dump() const
+    {
+        std::cout << "Address: " << static_cast<const void*>(this) << std::endl;
+        if(enclosing != nullptr)
+            std::cout << "Enclosing: " << static_cast<const void*>(enclosing) 
+                << std::endl;
+        
+        for (const auto& [name, value] : values)
+        {
+            std::cout << name << " = " << value << std::endl;
+        }
+    }
+
     inline void define(String name, LoxObject value)
     {
         values.insert_or_assign(name, value);

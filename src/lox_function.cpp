@@ -1,7 +1,7 @@
 #include "lox_function.hpp"
 #include "stmt.hpp"
-#include "interpreter.hpp"
 #include "lox_return.hpp"
+#include "interpreter.hpp"
 
 
 LoxFunction::LoxFunction(FunctionStmt* declaration, Environment* closure)
@@ -10,9 +10,9 @@ LoxFunction::LoxFunction(FunctionStmt* declaration, Environment* closure)
 	this->closure = closure;
 }
 
-LoxFunction* LoxFunction::bind(LoxInstance* instance)
+LoxFunction* LoxFunction::bind(Interpreter& interpreter, LoxInstance* instance)
 {
-	Environment *environment = new Environment(closure);
+	Environment *environment = interpreter.createEnvironment(closure);
 	environment->define("this", instance);
 	return new LoxFunction(declaration, environment);
 }

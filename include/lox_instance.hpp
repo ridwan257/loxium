@@ -3,6 +3,8 @@
 #include "token.hpp"
 #include "lox_class.hpp"
 #include "utils.hpp"
+#include "interpreter.hpp"
+
 
 class LoxInstance
 {
@@ -14,6 +16,6 @@ public:
 	LoxInstance(LoxClass* klass);
 
 	String toString();
-	LoxObject get(Token name);
+	LoxObject get(Interpreter& interpreter, Token name);
 	void set(Token name, LoxObject value);
 };

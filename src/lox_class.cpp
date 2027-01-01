@@ -70,7 +70,7 @@ LoxObject LoxClass::call(
 
 	if(initializer != nullptr)
 	{
-		initializer->bind(instance)->call(interpreter, arguments);
+		initializer->bind(interpreter, instance)->call(interpreter, arguments);
 	}
 
 
