@@ -1,0 +1,97 @@
+class Node {
+    init(value) {
+        this.value = value;
+        this.next = nil;
+    }
+}
+
+class LinkedList {
+    init() {
+        this.head = nil;
+        this.tail = nil;
+        this.size = 0;
+    }
+
+    append(value) {
+        var node = Node(value);
+
+        if(this.head == nil) {
+            this.head = node;
+            this.tail = node;
+        } else {
+            this.tail.next = node;
+            this.tail = node;
+        }
+
+        this.size = this.size + 1;
+    }
+
+    removeFirst() {
+        if(this.head == nil) {
+            return nil;
+        }
+
+        var value = this.head.value;
+
+        this.head = this.head.next;
+        this.size = this.size - 1;
+
+        if(this.head == nil) {
+            this.tail = nil;
+        }
+
+        return value;
+    }
+
+    display() {
+        var current = this.head;
+
+        while(current != nil) {
+            print current.value;
+            current = current.next;
+        }
+    }
+
+    sum() {
+        var current = this.head;
+        var total = 0;
+
+        while(current != nil) {
+            total = total + current.value;
+            current = current.next;
+        }
+
+        return total;
+    }
+
+    length() {
+        return this.size;
+    }
+}
+
+var list = LinkedList();
+
+var i = 1;
+
+while(i <= 5) {
+    list.append(i * 10);
+    i = i + 1;
+}
+
+print "Original list:";
+list.display();
+
+print "Sum:";
+print list.sum();
+
+print "Length:";
+print list.length();
+
+print "Removed:";
+print list.removeFirst();
+
+print "Updated list:";
+list.display();
+
+print "Updated length:";
+print list.length();

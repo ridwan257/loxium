@@ -1,0 +1,34 @@
+class A {
+    greet() {
+        print "A";
+        this.speak();
+    }
+
+    speak() {
+      print "A speaking";
+    }
+}
+
+class B < A {
+    greet() {
+        print "B";
+        super.greet();
+    }
+
+    speak() {
+        print "B speaking";
+    }
+}
+
+class C < B {
+    greet() {
+        print "C";
+        super.greet();
+    }
+
+    speak() {
+        print "C speaking";
+    }
+}
+
+C().greet();

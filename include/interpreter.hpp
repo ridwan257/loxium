@@ -48,6 +48,7 @@ public:
   void visitGet(Get& expr) override;
   void visitSet(Set& expr) override;
   void visitThis(This& expr) override;
+  void visitSuper(Super& expr);
 
   // ------- Statement Evaluator
   void interpret(const std::vector<Stmt*>& statements);
@@ -67,14 +68,5 @@ public:
 // Helper Function
 bool isTruthy(const LoxObject& ob);
 // bool isEqual(const LoxObject& left, const LoxObject& right);
-
-
-
-
-
-
-
-
-
 
 

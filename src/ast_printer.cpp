@@ -156,6 +156,12 @@ void ASTPrinter::visitThis(This &expr)
     cout << EXPR << "This" << RESET;
 }
 
+void ASTPrinter::visitSuper(Super &expr)
+{
+    cout << EXPR << "Super: " << VALUE
+        << expr.method.lexeme << RESET;
+}
+
 // ================================================
 // ----------------- Expressoin 
 // ================================================

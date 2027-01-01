@@ -1,0 +1,111 @@
+class Node {
+    init(value) {
+        this.value = value;
+        this.left = nil;
+        this.right = nil;
+    }
+}
+
+class BinarySearchTree {
+    init() {
+        this.root = nil;
+    }
+
+    insert(value) {
+        var node = Node(value);
+
+        if(this.root == nil) {
+            this.root = node;
+            return;
+        }
+
+        var current = this.root;
+
+        while(true) {
+            if(value < current.value) {
+                if(current.left == nil) {
+                    current.left = node;
+                    return;
+                }
+
+                current = current.left;
+            } else {
+                if(current.right == nil) {
+                    current.right = node;
+                    return;
+                }
+
+                current = current.right;
+            }
+        }
+    }
+
+    search(value) {
+        var current = this.root;
+
+        while(current != nil) {
+            if(value == current.value) {
+                return true;
+            }
+
+            if(value < current.value) {
+                current = current.left;
+            } else {
+                current = current.right;
+            }
+        }
+
+        return false;
+    }
+
+    inorder(node) {
+        if(node == nil) {
+            return;
+        }
+
+        this.inorder(node.left);
+        print node.value;
+        this.inorder(node.right);
+    }
+
+    height(node) {
+        if(node == nil) {
+            return 0;
+        }
+
+        var left = this.height(node.left);
+        var right = this.height(node.right);
+
+        if(left > right) {
+            return left + 1;
+        }
+
+        return right + 1;
+    }
+
+    display() {
+        this.inorder(this.root);
+    }
+}
+
+var tree = BinarySearchTree();
+
+tree.insert(50);
+tree.insert(30);
+tree.insert(70);
+tree.insert(20);
+tree.insert(40);
+tree.insert(60);
+tree.insert(80);
+
+print "Inorder traversal:";
+tree.display();
+
+print "Searching 40:";
+print tree.search(40);
+
+print "Searching 100:";
+print tree.search(100);
+
+print "Tree height:";
+print tree.height(tree.root);

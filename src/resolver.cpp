@@ -188,6 +188,31 @@ void Resolver::visitThis(This &expr)
     resolveLocal(&expr, expr.keyword);
 }
 
+void Resolver::visitSuper(Super &expr)
+{
+     if(m_ctype == ClassType::NONE)
+    {
+        printError(
+            ErrorType::RESOLVER,
+            "Cannot use 'super' outside of a class.",
+            expr.keyword.line
+        );
+        return;
+    }
+
+    if(m_ctype != ClassType::SUBCLASS)
+    {
+        printError(
+            ErrorType::RESOLVER,
+            "Cannot use 'super' in a class with no superclass.",
+            expr.keyword.line
+        );
+        return;
+    }
+
+    resolveLocal(&expr, expr.keyword);
+}
+
 // Statement
 void Resolver::visitExpressionStmt(ExpressionStmt& stmt) 
 {
@@ -273,6 +298,8 @@ void Resolver::visitClassStmt(ClassStmt& stmt)
     
     if(stmt.superclass != nullptr)
     {
+        m_ctype = ClassType::SUBCLASS;
+
         if(stmt.superclass->name.lexeme == stmt.name.lexeme)
         {
             printError(
@@ -282,6 +309,9 @@ void Resolver::visitClassStmt(ClassStmt& stmt)
             );
         }
         resolveExpression(stmt.superclass);
+
+        beginScope();
+        scopes.back()["super"] = true;
     }
 
     beginScope();
@@ -297,6 +327,8 @@ void Resolver::visitClassStmt(ClassStmt& stmt)
     }
 
     endScope();
+
+    if(stmt.superclass != nullptr) endScope();
 
     m_ctype = prevoius;
 }

@@ -312,6 +312,31 @@ void Interpreter::visitThis(This& expr)
 	result = lookUpVariable(expr.keyword, &expr);
 }
 
+void Interpreter::visitSuper(Super &expr)
+{
+	int distance = locals.at(&expr);
+
+	LoxClass* superclass = LoxClass::asLoxClass(
+		environment->getAt(distance, expr.keyword)
+	);
+	LoxInstance* instance = std::get<LoxInstance*>(
+		environment->getAt(distance-1, getToken(TokenType::THIS, "this"))
+	);
+
+	LoxFunction* method = superclass->findMethod(expr.method.lexeme);
+
+	if(method == nullptr)
+	{
+		printError(
+            ErrorType::RUNTIME,
+            "Undefined property '" + expr.method.lexeme + "'.",
+            expr.method.line
+        );
+	}
+
+	result = method->bind(instance);
+}
+
 // --------------- statement Evaluation
 void Interpreter::interpret(const std::vector<Stmt*>& statements)
 {
@@ -427,8 +452,16 @@ void Interpreter::visitClassStmt(ClassStmt& stmt)
 		}
 	}
 
-
 	environment->define(stmt.name.lexeme, Nil{});
+
+	Environment* previous = environment;
+
+	if(superclass != nullptr)
+	{
+		environment = new Environment(environment);
+		environment->define("super", superclass);
+	}
+
 
 	HashMap<String, LoxFunction*> methods;
 
@@ -438,6 +471,8 @@ void Interpreter::visitClassStmt(ClassStmt& stmt)
 	}
 
 	LoxClass* klass = new LoxClass(stmt.name.lexeme, superclass, methods);
+	
+	environment = previous;
 	environment->assign(stmt.name, klass);
 }
 

@@ -45,7 +45,8 @@ public:
     void visitGet(Get& expr) override;
     void visitSet(Set& expr) override;
     void visitThis(This& expr) override;
-    
+    void visitSuper(Super& expr) override;
+        
     // Statement
     void visitExpressionStmt(ExpressionStmt& stmt) override;
     void visitPrintStmt(PrintStmt& stmt) override;

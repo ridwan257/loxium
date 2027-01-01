@@ -62,7 +62,8 @@ enum class FunctionType {
 
 enum class ClassType {
     NONE,
-    CLASS
+    CLASS,
+    SUBCLASS
 };
 
 using KeywordMap = std::unordered_map<std::string, TokenType>;
